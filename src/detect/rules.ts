@@ -1,3 +1,4 @@
+import { findCyrillicNames } from './cyrillic';
 import { NATIONAL_IDS } from './ids';
 import type { Kind, Span } from './types';
 
@@ -124,11 +125,13 @@ export function findByRules(text: string): Span[] {
     });
   const titles = '(?:' + TITLE + '[ \\t]+)';
   name(new RegExp('(?<!\\p{L})' + titles + '+(' + NAME + ')', 'gu'), 0.9);
-  name(new RegExp("(?<!\\p{L})(?:[Mm]y name is|[Ii]ch heiße|[Mm]ein Name ist|[Jj]e m['’]appelle|[Mm]e llamo|[Mm]i chiamo|[Мм]еня зовут|[Мм]ене звати)[ \\t]+(" + NAME + ')', 'gu'), 0.95);
+  name(new RegExp("(?<!\\p{L})(?:[Mm]y name is|[Ii]ch heiße|[Mm]ein Name ist|[Jj]e m['’]appelle|[Mm]e llamo|[Mm]i chiamo|[Мм]еня зовут|[Мм]ене звати)[ \\t]+(" + titles + '*' + NAME + ')', 'gu'), 0.95);
   name(new RegExp('^(?:Dear|Hi|Hello|Hey|Hallo|Liebe[rs]?|Bonjour|Hola|Ciao|Здравствуйте|Привет|Уважаем(?:ый|ая)|Вітаю|Привіт|Шановн(?:ий|а)),?[ \\t]+(' + titles + '*' + NAME + ')(?=[ \\t]*[,!\\n]|$)', 'gmu'), 0.9);
   name(new RegExp('(?:[Rr]egards|[Ss]incerely|[Bb]est(?: wishes)?|[Tt]hanks|[Cc]heers|Grüßen|Grüße|Gruß|[Cc]ordialement|[Ss]aludos|[Сс] уважением|[Зз] повагою)[,.!]?[ \\t]*\\n+[ \\t]*(' + titles + '*' + NAME + ')[ \\t]*(?=\\n|$)', 'gu'), 0.9);
   // Slavic full names carry a patronymic
   each(/(?<!\p{L})(?:\p{Lu}\p{Ll}+[ ])?\p{Lu}\p{Ll}+[ ]\p{Lu}\p{Ll}+(?:ович|евич|йович|овна|евна|івна|ївна)(?:[ ]\p{Lu}\p{Ll}+)?(?!\p{L})/gu, (m) => add(m.index, m[0], 'Person', 0.95));
+
+  out.push(...findCyrillicNames(text));
 
   return out;
 }
