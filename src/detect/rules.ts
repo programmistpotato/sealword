@@ -72,9 +72,15 @@ export function findByRules(text: string): Span[] {
   each(/(?<![\w-])\d(?:[ -]?\d){12,18}(?![\w-])/g, (m) => { if (luhn(m[0])) add(m.index, m[0], 'Card'); });
 
   each(/\b(?!000|666|9)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/g, (m) => add(m.index, m[0], 'ID'));
-  each(/\b(?:sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AKIA[A-Z0-9]{16}|xox[abprs]-[\w-]{10,}|AIza[\w-]{30,}|eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,})/g, (m) => add(m.index, m[0], 'Secret'));
+  each(/\b(?:sk-[\w-]{16,}|[srp]k_(?:live|test)_\w{16,}|whsec_\w{16,}|glpat-[\w-]{20,}|hf_\w{30,}|npm_\w{30,}|SG\.[\w-]{16,}\.[\w-]{16,}|\d{8,10}:[A-Z][\w-]{34}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AKIA[A-Z0-9]{16}|xox[abprs]-[\w-]{10,}|AIza[\w-]{30,}|eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,})/g, (m) => add(m.index, m[0], 'Secret'));
   each(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, (m) => add(m.index, m[0], 'Secret'));
-  group(/(?:password|passwort|kennwort|passcode|pwd|пароль)[ \t]*(?:[:=]|is|ist)[ \t]*(\S{4,})/giu, 'Secret');
+  // an address with a login in it, such as postgres://admin:secret@host/db
+  each(/\b[a-z][a-z\d+.-]*:\/\/[^\s:@/]*:[^\s@/]+@[^\s<>"'\])]+/gi, (m) => add(m.index, m[0].replace(/[.,;:!?]+$/, ''), 'Secret'));
+  group(/\bBearer[ ]([\w.~+/=-]{16,})/g, 'Secret');
+  group(/(?:api|access|secret|private|auth)[ _-]?(?:key|token|secret)["']?[ \t]*[:=][ \t]*["']?([\w.~+/=-]{12,})/gi, 'Secret', (v) => /\d/.test(v));
+  group(/(?:password|passwort|kennwort|passcode|pwd|mot de passe|contraseña|senha|palavra-passe|parola d['’]ordine|wachtwoord|пароль)[ \t]*(?:[:=]|(?:is|ist|est|es|è|é)(?=[ \t]))[ \t]*(\S{4,})/giu, 'Secret');
+  // the hardware address of a device
+  each(/(?<![\w:-])(?:[\da-f]{2}([:-]))(?:[\da-f]{2}\1){4}[\da-f]{2}(?![\w:-])/gi, (m) => add(m.index, m[0], 'ID'));
 
   const phone = (m: RegExpExecArray) => {
     const v = m[0].replace(/[\s()./-]+$/, '');
