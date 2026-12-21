@@ -29,6 +29,8 @@ npm install
 npm run dev
 ```
 
+`npm test` checks the rules, the model and restoring. `npm run test:browsers` opens the built page in the engines of Chrome, Firefox and Safari; run `npx playwright install` once before it.
+
 `npm run build` writes a static site to `dist/` that any host can serve, also from a subfolder. The security policy is part of the page, and the name finder runs under it too.
 
 ## How it finds details
@@ -64,6 +66,7 @@ The page stays usable while a letter is in the air. Without WebGL the covers are
 | `src/gl/` | The WebGL scenes |
 | `src/main.ts` | The page |
 | `tests/` | Tests for the rules, the model and restoring |
+| `e2e/` | Tests that use the page in real browsers |
 
 ## Licence
 
