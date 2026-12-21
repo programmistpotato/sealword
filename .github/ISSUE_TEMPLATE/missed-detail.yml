@@ -1,0 +1,32 @@
+name: A detail was missed, or a harmless word was hidden
+description: Sealword left something personal in the open, or covered too much
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**This page is public.** Change every name and number first, but keep its shape: same length, same spaces."
+  - type: textarea
+    id: sentence
+    attributes:
+      label: The sentence, with made-up details
+      placeholder: Call Anna on +49 221 4710 512 after six.
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: What should be hidden, or left visible?
+      placeholder: Anna should be hidden
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language of the text
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Before you send it
+      options:
+        - label: There are no real personal details in this report
+          required: true
