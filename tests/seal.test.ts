@@ -57,6 +57,12 @@ describe('seal and unseal', () => {
     expect(u.text).toBe('**Marta Keller**, m@example.com, Keller, [Person 7], Person 12');
     expect(u.unknown).toEqual(['[Person 7]']);
   });
+  it('skips labels that the text already uses', () => {
+    const t = 'Person 1 stands on the left, see [person_2]. My name is Marta Keller. Marta is late.';
+    const s = hide(t);
+    expect(s.safe).toBe('Person 1 stands on the left, see [person_2]. My name is [Person 3]. [Person 3 first name] is late.');
+    expect(unseal(s.safe, s.details).text).toBe(t);
+  });
   it('never moves a label while you work', () => {
     const t = 'Hi Anna,\nmail a@example.com or b@example.com';
     const found = findByRules(t), book = new Map();
