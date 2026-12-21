@@ -46,6 +46,7 @@ const shown = new Set<string>(), added = new Map<string, Kind>(), off = new Set<
 let book: Book = new Map(); // which label stands for which value, fixed once the text is checked
 let sealed: Sealed = { pieces: [], details: [], safe: '' };
 let answer = EXAMPLE_ANSWER, answerOpen = false;
+let waiting = false; // a safe copy is out, and its answer has not come back yet
 
 /* ------------------------------------------------------------------ name finder */
 const worker = new FinderWorker();
@@ -65,7 +66,7 @@ worker.onerror = () => { finder = 'failed'; checked = true; render(); };
 function read(next: string, example = false, keep = false) {
   text = next;
   // an answer to the text as it was before an edit must still find its labels
-  if (!keep) book = new Map();
+  if (!keep) { book = new Map(); waiting = false; }
   isExample = example;
   shown.clear(); added.clear(); off.clear();
   rules = findByRules(text);
@@ -222,8 +223,11 @@ async function copy(btn: HTMLButtonElement, value: string, done: string) {
 copyBtn.onclick = () => {
   if (!input.hidden) return finish();
   copy(copyBtn, sealed.safe, 'Copied safe text');
+  waiting = !isExample && sealed.details.length > 0;
   send();
 };
+// the details live only in this tab, so closing it now would leave the answer full of labels
+addEventListener('beforeunload', (e) => { if (waiting) e.preventDefault(); });
 
 /** A copy of the safe letter goes off in an envelope. The page stays usable meanwhile. */
 function send() {
@@ -280,6 +284,7 @@ function openAnswer() {
   landed();
   if (answerOpen) return;
   answerOpen = true;
+  if (answer !== EXAMPLE_ANSWER) waiting = false;
   const all = [...answerBox.querySelectorAll<HTMLElement>('.hid')];
   backdrop?.land(1);
   all.forEach((el, i) => {

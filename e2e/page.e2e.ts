@@ -38,6 +38,29 @@ test('hides a letter and puts the details back in the answer', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
+test('asks before closing while an answer is still on its way', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones close tabs without asking');
+  const asked = async () => {
+    let seen = false;
+    const listen = (d: import('@playwright/test').Dialog) => { seen = d.type() === 'beforeunload'; void d.dismiss(); };
+    page.on('dialog', listen);
+    await page.close({ runBeforeUnload: true });
+    await new Promise((r) => setTimeout(r, 700));
+    page.off('dialog', listen);
+    return seen;
+  };
+  await open(page);
+  await paste(page, 'Paste your own text', '#input', LETTER);
+  await page.getByRole('button', { name: 'Hide details' }).click();
+  await page.getByRole('button', { name: 'Copy safe text' }).click();
+  expect(await asked()).toBe(true);
+  await paste(page, 'Paste an answer', '#ainput', 'Dear [Person 1]');
+  await page.getByRole('button', { name: 'Put details back' }).click();
+  await expect(page.locator('#astatus')).toHaveText('Details are back');
+  expect(await asked()).toBe(false);
+  expect(page.isClosed()).toBe(true);
+});
+
 test('talks to no other address', async ({ page, baseURL }) => {
   const away: string[] = [];
   page.on('request', (r) => { if (!/^(data|blob):/.test(r.url()) && !r.url().startsWith(baseURL!)) away.push(r.url()); });
