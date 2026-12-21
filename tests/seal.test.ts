@@ -31,11 +31,24 @@ describe('rules', () => {
     ['Меня зовут Олена Коваль', ['Person: Олена Коваль']],
     ['ул. Садовая, д. 5', ['Address: ул. Садовая, д. 5']],
     ['password: hunter22', ['Secret: hunter22']],
+    ['contraseña: gatito99', ['Secret: gatito99']],
+    ['Mon mot de passe est chaton99', ['Secret: chaton99']],
+    ['API_KEY="9f8a7b6c5d4e3f2a1b0c"', ['Secret: 9f8a7b6c5d4e3f2a1b0c']],
+    ['Authorization: Bearer abcdefghij0123456789', ['Secret: abcdefghij0123456789']],
+    ['use postgres://admin:s3cret@db.example.com:5432/app.', ['Secret: postgres://admin:s3cret@db.example.com:5432/app']],
+    ['MAC 3C:22:FB:9A:10:4E is offline', ['ID: 3C:22:FB:9A:10:4E']],
     ['server 192.168.10.4 is down', ['IP address: 192.168.10.4']],
     ['Kind regards,\nLena Vogt', ['Person: Lena Vogt']],
   ])('%s', (text, expected) => expect(values(text)).toEqual(expected));
 
+  // split in two, so that nobody mistakes these for real keys
   it.each([
+    ['sk_live_', '4eC39HqLyjWDarjtT1zdp7dc'], ['glpat-', 'x7Yk2mQ9pL4vR8sT1wZ3'], ['hf_', 'QwErTyUiOpAsDfGhJkLzXcVbNm12345678'],
+    ['npm_', 'a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8'], ['123456789:', 'AAHk3l5Fq8vXzT0pWm2bYc7RdN1sGuJeKiL'],
+  ])('hides a key that starts with %s', (start, rest) => expect(values('Key ' + start + rest + ' leaked')).toEqual(['Secret: ' + start + rest]));
+
+  it.each([
+    'The password field is empty.', 'Set the access token first.', 'The ratio is 12:30:45 today.',
     'We sold 10000 Euro worth in 2024.', 'Meet on 01/02/2024 or 2024-01-02.', 'Version 1.2.3 costs 19.99.',
     'Dear Sir or Madam,', 'Hello World!', 'Chapter 12 has 300 pages.', 'Dear customer service team,',
     'In 2023 waren 82000 Menschen dort.', 'Order number is unknown.',
