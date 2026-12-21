@@ -1,3 +1,4 @@
+import { NATIONAL_IDS } from './ids';
 import type { Kind, Span } from './types';
 
 const W = "\\p{Lu}[\\p{L}'’]+(?:-\\p{Lu}[\\p{L}'’]+)*"; // one capitalised word, hyphens allowed
@@ -79,6 +80,9 @@ export function findByRules(text: string): Span[] {
   group(/\bBearer[ ]([\w.~+/=-]{16,})/g, 'Secret');
   group(/(?:api|access|secret|private|auth)[ _-]?(?:key|token|secret)["']?[ \t]*[:=][ \t]*["']?([\w.~+/=-]{12,})/gi, 'Secret', (v) => /\d/.test(v));
   group(/(?:password|passwort|kennwort|passcode|pwd|mot de passe|contraseña|senha|palavra-passe|parola d['’]ordine|wachtwoord|пароль)[ \t]*(?:[:=]|(?:is|ist|est|es|è|é)(?=[ \t]))[ \t]*(\S{4,})/giu, 'Secret');
+  for (const [re, ok] of NATIONAL_IDS) each(re, (m) => { if (ok(m[0])) add(m.index, m[0], 'ID'); });
+  // Dutch and Polish numbers are plain digits, so they need their name in front
+  group(/\b(?:BSN|burgerservicenummer|PESEL)[ \t]*(?:is|to|to:|[:=])?[ \t]*(\d{9}|\d{11})(?!\w)/gi, 'ID');
   // the hardware address of a device
   each(/(?<![\w:-])(?:[\da-f]{2}([:-]))(?:[\da-f]{2}\1){4}[\da-f]{2}(?![\w:-])/gi, (m) => add(m.index, m[0], 'ID'));
 
