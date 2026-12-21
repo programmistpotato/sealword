@@ -65,6 +65,7 @@ worker.onerror = () => { finder = 'failed'; checked = true; render(); };
 
 function read(next: string, example = false, keep = false) {
   text = next;
+  note = '';
   // an answer to the text as it was before an edit must still find its labels
   if (!keep) { book = new Map(); waiting = false; }
   isExample = example;
@@ -156,13 +157,15 @@ function toggles() {
   groupsBox.hidden = !groupsBox.children.length;
 }
 
+let note = ''; // said once, until the text changes
 const count = (n: number, one: string, many: string) => n + ' ' + (n === 1 ? one : many);
 function status() {
   const el = $('status');
   const editing = input.hidden === false;
-  el.classList.toggle('is-warn', finder === 'failed');
+  el.classList.toggle('is-warn', finder === 'failed' || !!note);
   const n = sealed.details.length;
-  if (editing) el.textContent = '';
+  if (note) el.textContent = note;
+  else if (editing) el.textContent = '';
   else if (finder === 'failed') el.textContent = "The name finder didn't load. Hide names by selecting them.";
   else if (!checked) el.textContent = finder === 'loading' ? 'Loading the name finder, ' + Math.round(loaded * 100) + '%' : 'Looking for names';
   else el.textContent = (isExample ? 'Example, ' : '') + (n ? count(n, 'detail hidden', 'details hidden') : 'nothing to hide found');
@@ -174,6 +177,7 @@ function status() {
 
 /* ------------------------------------------------------------------ writing and pasting */
 function write(on: boolean) {
+  note = '';
   input.hidden = !on;
   textBox.hidden = on;
   groupsBox.hidden = on || !groupsBox.children.length;
@@ -194,21 +198,30 @@ pasteBtn.onclick = async () => {
   const t = await clipboard();
   if (t.trim()) take(t); else { input.value = ''; write(true); }
 };
+/** Text full of our own labels is an answer, not a new letter. */
+function accept(t: string) {
+  if (!isExample && unseal(t, labels()).pieces.some((p) => 'detail' in p)) { setAnswer(t); openSoon(); } else take(t);
+}
 // pasting anywhere on the page works
 addEventListener('paste', (e) => {
   if ((e.target as Element).closest?.('textarea')) return;
   const t = e.clipboardData?.getData('text/plain');
   if (!t?.trim()) return;
   e.preventDefault();
-  // text full of our own labels is an answer, not a new letter
-  if (!isExample && unseal(t, labels()).pieces.some((p) => 'detail' in p)) { setAnswer(t); openSoon(); } else take(t);
+  accept(t);
 });
-desk.addEventListener('dragover', (e) => e.preventDefault());
-desk.addEventListener('drop', async (e) => {
-  e.preventDefault();
+// so does dropping. A file that misses the sheets must not replace the page, because the details would be lost
+addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files') || !(e.target as Element).closest?.('textarea')) e.preventDefault(); });
+addEventListener('drop', async (e) => {
   const f = e.dataTransfer?.files[0];
-  const t = f ? (/^text\/|json|csv|xml/.test(f.type) || /\.(txt|md|csv|log)$/i.test(f.name) ? await f.text() : '') : (e.dataTransfer?.getData('text/plain') ?? '');
-  if (t.trim()) take(t);
+  if (!f && (e.target as Element).closest?.('textarea')) return;
+  e.preventDefault();
+  const readable = !f || /^text\/|json|csv|xml/.test(f.type) || /\.(txt|md|csv|log)$/i.test(f.name);
+  const t = !readable ? '' : f ? await f.text() : e.dataTransfer?.getData('text/plain') ?? '';
+  if (t.trim()) return accept(t);
+  if (!f) return;
+  note = readable ? 'This file is empty' : 'Only text files can be opened';
+  status();
 });
 
 async function copy(btn: HTMLButtonElement, value: string, done: string) {
