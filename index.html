@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sealword: hide names and numbers before you paste</title>
+<meta name="description" content="Sealword covers names, addresses and account numbers in your text before you paste it into an AI chat, then puts them back in the answer. It runs in your browser." />
+<meta name="theme-color" content="#173294" />
+<meta property="og:title" content="Sealword" />
+<meta property="og:description" content="Hide names and numbers before you paste. Runs in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://programmistpotato.github.io/sealword/" />
+<meta property="og:image" content="https://programmistpotato.github.io/sealword/social.png" />
+<link rel="canonical" href="https://programmistpotato.github.io/sealword/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+<canvas id="backdrop" aria-hidden="true"></canvas>
+<div class="stage">
+  <header class="top">
+    <a class="logo" href="./"><svg viewBox="0 0 34 24" aria-hidden="true"><rect width="34" height="24" rx="2.5" fill="#fff"/><path d="M1.5 2 17 13 32.500 2" fill="none" stroke="#173294" stroke-width="2"/><rect x="5" y="15" width="12" height="4.500" rx="1" fill="#173294"/></svg>Sealword</a>
+    <nav><a href="#how">How it works</a><a href="https://github.com/programmistpotato/sealword">GitHub</a></nav>
+  </header>
+
+  <main>
+    <div class="intro" id="intro">
+      <h1><span>Hide names and numbers before you paste</span></h1>
+      <p>Sealword covers the personal details in your text, so you can use it in any AI chat. When the answer comes back, it puts them back in.</p>
+    </div>
+
+    <div class="desk" id="desk">
+      <section class="sheet sheet--text" aria-labelledby="t-text">
+        <div class="sheet__head">
+          <h2 id="t-text">Your text</h2>
+          <p class="status" id="status" role="status"></p>
+        </div>
+        <div class="letter" id="text"></div>
+        <textarea class="letter" id="input" hidden spellcheck="false" aria-labelledby="t-text" placeholder="Paste or type your text here"></textarea>
+        <div class="groups" id="groups" role="group" aria-label="What to hide"></div>
+        <div class="row">
+          <button class="btn btn--main" id="copy" type="button">Copy safe text</button>
+          <button class="btn" id="paste" type="button">Paste your own text</button>
+          <button class="btn" id="edit" type="button">Edit</button>
+        </div>
+      </section>
+
+      <section class="sheet sheet--answer" aria-labelledby="t-answer">
+        <div class="sheet__head">
+          <h2 id="t-answer">The AI's answer</h2>
+          <p class="status" id="astatus" role="status"></p>
+        </div>
+        <div class="letter" id="answer"></div>
+        <textarea class="letter" id="ainput" hidden spellcheck="false" aria-labelledby="t-answer" placeholder="Paste the answer from the chat here"></textarea>
+        <div class="row">
+          <button class="btn btn--main" id="open" type="button">Put details back</button>
+          <button class="btn" id="apaste" type="button">Paste an answer</button>
+        </div>
+      </section>
+      <canvas id="covers" aria-hidden="true"></canvas>
+      <div class="pop" id="pop" role="dialog" aria-label="Hidden detail" hidden></div>
+    </div>
+  </main>
+</div>
+
+<section class="how" id="how">
+  <div class="how__in">
+    <h2>How it works</h2>
+    <canvas id="showcase" aria-hidden="true"></canvas>
+    <ol class="steps">
+      <li><h3>Paste your text</h3><p>Emails, phone numbers, bank details and addresses are covered at once. A small AI model on this page then looks for names.</p></li>
+      <li><h3>Check the covers</h3><p>Point at a cover to look under it, or click it to leave that detail visible. Select any other words to hide them too.</p></li>
+      <li><h3>Copy, ask, bring it back</h3><p>The chat sees labels such as [Person 1]. Paste its answer here and the real details return.</p></li>
+    </ol>
+    <div class="facts">
+      <div><h3>Check it yourself</h3><p>Your text never leaves this page. The page is only allowed to load files from its own address, and once it has loaded you can turn off your Wi-Fi and keep using it.</p></div>
+      <div><h3>What it can miss</h3><p>No tool finds everything, so read the text before you send it. Names are found best in English, German, French, Spanish, Italian, Portuguese and Dutch. A rare job or story can still point to a person, even without a name.</p></div>
+    </div>
+    <footer><p>Sealword is free and open source. Names are found by <a href="https://huggingface.co/nationaldesignstudio/rampart">Rampart</a> from National Design Studio, used under CC BY 4.0.</p></footer>
+  </div>
+</section>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
