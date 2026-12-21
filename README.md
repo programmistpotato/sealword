@@ -58,6 +58,10 @@ Bank letters come in envelopes with a pattern printed inside, so that nobody can
 
 The page stays usable while a letter is in the air. Without WebGL the covers are plain stripes, and with reduced motion nothing flies.
 
+## Help out
+
+Did it miss something? [Tell me about it](https://github.com/programmistpotato/sealword/issues/new/choose), with a made-up name in place of the real one. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a rule.
+
 ## Project layout
 
 | Path | What is there |
