@@ -25,6 +25,14 @@ describe('rules', () => {
     ['Call (555) 010-2030.', ['Phone: (555) 010-2030']],
     ['Kundennummer: 48213', ['ID: 48213']],
     ['geboren am 03.04.1991 in', ['Birth date: 03.04.1991']],
+    ['Je suis né le 1er avril 1991.', ['Birth date: 1er avril 1991']],
+    ['Date de naissance : 03/04/1991', ['Birth date: 03/04/1991']],
+    ['Nací el 3 de abril de 1991.', ['Birth date: 3 de abril de 1991']],
+    ['Mi fecha de nacimiento es el 3 de abril de 1991.', ['Birth date: 3 de abril de 1991']],
+    ['Sono nata il 3 aprile 1991.', ['Birth date: 3 aprile 1991']],
+    ['Nasci em 3 de abril de 1991.', ['Birth date: 3 de abril de 1991']],
+    ['Geboren op 3 april 1991.', ['Birth date: 3 april 1991']],
+    ['Она родилась 3 апреля 1991', ['Birth date: 3 апреля 1991']],
     ['Berliner Straße 12a, 64283 Darmstadt', ['Address: Berliner Straße 12a', 'Place: 64283 Darmstadt']],
     ['He lives at 12 Baker Street now', ['Address: 12 Baker Street']],
     ['Sehr geehrte Frau Dr. Schmidt,', ['Person: Schmidt']],
@@ -49,6 +57,7 @@ describe('rules', () => {
 
   it.each([
     'The password field is empty.', 'Set the access token first.', 'The ratio is 12:30:45 today.',
+    'La réunion est le 3 avril 2027.', 'El contrato empieza el 3 de abril de 2027.', 'Senato: 3 aprile 2027', 'Il ne le fait pas, 3 mai 2027.',
     'We sold 10000 Euro worth in 2024.', 'Meet on 01/02/2024 or 2024-01-02.', 'Version 1.2.3 costs 19.99.',
     'Dear Sir or Madam,', 'Hello World!', 'Chapter 12 has 300 pages.', 'Dear customer service team,',
     'In 2023 waren 82000 Menschen dort.', 'Order number is unknown.',

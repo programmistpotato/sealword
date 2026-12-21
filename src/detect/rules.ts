@@ -9,7 +9,7 @@ const NOT_NAMES = new Set(
     'both guys folks the коллеги друзья команда').split(' '),
 );
 const DATE =
-  '(?:\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}(?:st|nd|rd|th|\\.)?[ \\t]+\\p{L}{3,9}\\.?,?[ \\t]+\\d{4}|\\p{L}{3,9}[ \\t]+\\d{1,2}(?:st|nd|rd|th)?,?[ \\t]+\\d{4})';
+  '(?:\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}(?:st|nd|rd|th|er|\\.|º|°)?[ \\t]+(?:de[ \\t]+)?\\p{L}{3,10}\\.?,?[ \\t]+(?:de[ \\t]+)?\\d{4}|\\p{L}{3,9}[ \\t]+\\d{1,2}(?:st|nd|rd|th)?,?[ \\t]+\\d{4})';
 
 export function luhn(value: string): boolean {
   const d = value.replace(/\D/g, '');
@@ -96,7 +96,9 @@ export function findByRules(text: string): Span[] {
     /(?:(?:customer|client|account|member(?:ship)?|patient|case|order|invoice|policy|contract|tax|passport|insurance|employee|student|reference|booking|licen[cs]e|id)[ \t]*(?:number|no\.?|nr\.?|id|code|#)|\p{L}{3,}(?:nummer|-nr\.?|nr\.)|steuer-?id|ust-?id(?:-nr\.?)?|personalausweis|reisepass|aktenzeichen|passport|(?:номер|паспорт|ИНН|ІПН|СНИЛС)(?:[ \t]+\p{Ll}+)?)[ \t]*(?:is|ist|[:=#№])?[ \t]*([A-Z]{0,4}[-/]?\d[A-Z\d]*(?:[ /.-]?[A-Z]*\d[A-Z\d]*)*)/giu,
     'ID', (v) => v.length >= 4 && digits(v) >= 3 && v === v.toUpperCase(), 0.8,
   );
-  group(new RegExp('(?:\\bborn|date of birth|birthday|\\bdob|\\bgeb\\.|geboren|geburtsdatum|geburtstag|дата рождения|дата народження|родил(?:ся|ась)|народи(?:вся|лася))[ \\t]*:?[ \\t]*(?:on|am|is|ist)?[ \\t]*(' + DATE + ')', 'giu'), 'Birth date');
+  group(new RegExp('(?:\\bborn|date of birth|birthday|\\bdob|\\bgeb\\.|geboren|geburtsdatum|geburtstag|дата рождения|дата народження|родил(?:ся|ась)|народи(?:вся|лася)' +
+    '|(?<!\\p{L})(?:née?|date de naissance|naissance|nacid[oa]|nací|nació|fecha de nacimiento|nat[oa]|data di nascita|nascid[oa]|nasci|nasceu|data de nascimento|geboortedatum))' +
+    '[ \\t]*:?[ \\t]*(?:on|am|is|ist|le|el|il|em|a|op|est|es|è|é)?[ \\t]*(?:le|el|il|em)?[ \\t]*(' + DATE + ')', 'giu'), 'Birth date');
 
   // streets
   each(/(?<!\p{L})(?:\p{Lu}[\p{L}-]*(?:straße|strasse|str\.|weg|platz|allee|gasse|damm|ufer)|\p{Lu}[\p{L}-]+(?:er|es)?[ ](?:Straße|Strasse|Str\.|Weg|Platz|Allee|Gasse|Ring|Damm|Ufer))[ ]\d{1,4}(?:[ ]?[a-z](?!\p{L}))?/gu, (m) => add(m.index, m[0], 'Address'));
