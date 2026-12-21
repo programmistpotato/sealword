@@ -35,7 +35,7 @@ npm run dev
 
 ## How it finds details
 
-1. **Rules** find everything with a fixed form: emails, links, phone numbers, IBANs and card numbers (with their checksums), IP addresses, API keys, birth dates, customer numbers, streets and postcodes.
+1. **Rules** find everything with a fixed form: emails, links, phone numbers, IBANs and card numbers (with their checksums), IP addresses, API keys, birth dates, customer numbers, streets and postcodes. National ID numbers from Spain, France, Italy, Brazil and Switzerland are checked by their check digit.
 2. **A small language model** ([Rampart](https://huggingface.co/nationaldesignstudio/rampart), 15 MB) finds names and places from the words around them. It runs in a web worker with ONNX Runtime and is part of this repository.
 3. Every value found is hidden everywhere it appears. "Marta" becomes `[Person 1 first name]` once "Marta Keller" is known.
 
