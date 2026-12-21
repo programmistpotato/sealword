@@ -84,6 +84,23 @@ test('works without WebGL', async ({ page }) => {
   expect(await copied(page)).toContain('My name is [Person 1]');
 });
 
+test('opens a text file dropped anywhere and says no to others', async ({ page }) => {
+  const drop = (name: string, type: string, body: string) => page.evaluate(([name, type, body]) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File([body], name, { type }));
+    // the heading is outside the sheets
+    return !document.querySelector('h1')!.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
+  }, [name, type, body]);
+  await open(page);
+  expect(await drop('photo.png', 'image/png', 'x')).toBe(true);
+  await expect(page.locator('#status')).toHaveText('Only text files can be opened');
+  expect(await drop('letter.txt', 'text/plain', LETTER)).toBe(true);
+  await expect(page.locator('#status')).toHaveText('4 details hidden');
+  expect(await drop('answer.txt', 'text/plain', 'Dear [Person 1]')).toBe(true);
+  await expect(page.locator('#astatus')).toHaveText('Details are back');
+  await expect(page.locator('#answer')).toContainText('Nora Lindberg');
+});
+
 test('shows a detail and leaves it visible with the keyboard alone', async ({ page }) => {
   await open(page);
   const email = page.getByRole('button', { name: 'Email 1, hidden. Open to see it.' });
