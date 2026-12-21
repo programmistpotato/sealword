@@ -8,7 +8,8 @@ import { LINE, program, still } from './gl';
  * bounce off. Two sheets of printed waves follow its slope and make moiré.
  */
 const FULL = `#version 300 es
-void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
+layout(location = 0) in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0., 1.); }`;
 
 /** r is the height of the paper, g its speed. */
 const STEP = `#version 300 es
@@ -121,6 +122,11 @@ export class Backdrop {
     this.canWave = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
     this.step = program(gl, FULL, STEP);
     this.print = program(gl, FULL, PRINT);
+    // One triangle that covers the screen. Without a real attribute 0, Firefox has to emulate it on every draw.
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     this.us = uniforms(gl, this.step);
     this.up = uniforms(gl, this.print);
     addEventListener('resize', () => this.size());
