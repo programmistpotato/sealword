@@ -44,7 +44,7 @@ npm run dev
 No tool finds everything, so read the text before you send it.
 
 - On 22 sentences written after the finder was finished, it hid 24 of 24 names. On the 30 sentences used while building it, it hid 32 of 34. These are small, made-up sets, so expect misses in real text. Run `npm test` to repeat the check.
-- The model knows English, German, French, Spanish, Italian, Portuguese and Dutch. In Russian and Ukrainian only the rules help, for example after "Меня зовут".
+- The model knows English, German, French, Spanish, Italian, Portuguese and Dutch. Russian and Ukrainian names come from a list of first names in all their cases, so a rare first name can slip through. On 20 new sentences it hid 19 of 22 names at the first try; the list has grown since.
 - It sometimes hides a harmless word. One click shows it again.
 - A rare job or an unusual story can point to a person even without a name.
 

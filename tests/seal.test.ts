@@ -64,6 +64,30 @@ describe('rules', () => {
   ])('leaves ordinary text alone: %s', (text) => expect(values(text)).toEqual([]));
 });
 
+describe('Russian and Ukrainian names', () => {
+  it.each([
+    ['Вчера Олена Коваленко звонила в офис.', ['Олена Коваленко']],
+    ['Передайте Марии Ивановой, что встреча перенесена.', ['Марии Ивановой']],
+    ['Я говорил с Дмитрием Соколовым о цене.', ['Дмитрием Соколовым']],
+    ['Моя сестра Анна живёт в Берлине.', ['Анна']],
+    ['С уважением, Сергей Волков', ['Сергей Волков']],
+    ['Подписал Петров Иван.', ['Петров Иван']],
+    ['Это решил Роман Ткачук.', ['Роман Ткачук']],
+    ['Учора Андрій Шевченко надіслав рахунок.', ['Андрій Шевченко']],
+    ['Зателефонуйте Юлії Бондар до п’ятниці.', ['Юлії Бондар']],
+    ['Звіт готує Мельниченко.', ['Мельниченко']],
+  ])('finds %s', (text, names) => expect(values(text)).toEqual(names.map((n) => 'Person: ' + n)));
+
+  it.each([
+    'Московский Государственный Университет открыт.', 'Новый Год и Красная Площадь.', 'Роман Достоевского мне понравился.',
+    'Вера и Надежда помогают жить.', 'Слава Україні!', 'Переоценка товара завтра.', 'Напиши письмо клиенту и сократи текст.',
+  ])('leaves alone: %s', (text) => expect(values(text)).toEqual([]));
+});
+
+it('takes a title for a title', () => {
+  expect(values('My name is Mr. Lee and I am late.')).toEqual(['Person: Lee']);
+});
+
 describe('seal and unseal', () => {
   const text = 'My name is Marta Keller. Marta lives here. Kellers Haus. Mail m@example.com, again m@example.com';
   it('names parts of a name and reuses labels', () => {
