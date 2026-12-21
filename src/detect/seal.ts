@@ -98,7 +98,14 @@ function nameThem(text: string, spans: Span[], book: Book): Map<string, string> 
     people
       .filter((p) => p !== v && words(p).length > words(v).length && words(v).every((w) => words(p).includes(w)))
       .sort((a, b) => words(b).length - words(a).length)[0] ?? v;
-  const number = (kind: Kind) => { const n = (next.get(kind) ?? 0) + 1; next.set(kind, n); return kind + ' ' + n; };
+  /** Is "Person 1" already written in the text? Then the answer could not tell the two apart. */
+  const taken = (label: string) => new RegExp('(?<![\\p{L}\\p{N}])' + label.replace(' ', '[\\s_]+') + '(?![\\p{L}\\p{N}])', 'iu').test(text);
+  const number = (kind: Kind) => {
+    let n = next.get(kind) ?? 0;
+    do n++; while (taken(kind + ' ' + n));
+    next.set(kind, n);
+    return kind + ' ' + n;
+  };
 
   for (const s of spans) {
     const value = text.slice(s.start, s.end), key = s.kind + '\n' + value;
